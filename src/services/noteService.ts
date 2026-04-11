@@ -4,8 +4,6 @@ import type { Note, NoteTag } from "../types/note";
 const BASE_URL = "https://notehub-public.goit.study/api";
 const token = import.meta.env.VITE_NOTEHUB_TOKEN as string;
 
-console.log("TOKEN:", import.meta.env.VITE_NOTEHUB_TOKEN);
-
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
   headers: {
@@ -45,7 +43,7 @@ export async function createNote(data: CreateNoteData): Promise<Note> {
   return response.data;
 }
 
-export async function deleteNote(id: number): Promise<Note> {
+export async function deleteNote(id: string): Promise<Note> {
   const response = await axiosInstance.delete<Note>(`/notes/${id}`);
   return response.data;
 }

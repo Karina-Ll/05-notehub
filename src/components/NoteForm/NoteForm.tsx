@@ -1,11 +1,12 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
-import type { NoteTag } from "../../types/note";
+import { createNote } from "../../services/noteService";
 import type { CreateNoteData } from "../../services/noteService";
+import type { NoteTag } from "../../types/note";
 import css from "./NoteForm.module.css";
 
 interface NoteFormProps {
-  onSubmit: (data: CreateNoteData) => Promise<void>;
   onCancel: () => void;
 }
 
@@ -16,10 +17,7 @@ const validationSchema = Yup.object({
     .required("Title is required"),
   content: Yup.string().max(500, "Content must be at most 500 characters"),
   tag: Yup.mixed<NoteTag>()
-    .oneOf(
-      ["Todo", "Work", "Personal", "Meeting", "Shopping"],
-      "Invalid tag"
-    )
+    .oneOf(["Todo", "Work", "Personal", "Meeting", "Shopping"], "Invalid tag")
     .required("Tag is required"),
 });
 
@@ -29,13 +27,23 @@ const initialValues: CreateNoteData = {
   tag: "Todo",
 };
 
-export default function NoteForm({ onSubmit, onCancel }: NoteFormProps) {
+export default function NoteForm({ onCancel }: NoteFormProps) {
+  const queryClient = useQueryClient();
+
+  const createMutation = useMutation({
+    mutationFn: createNote,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notes"] });
+      onCancel();
+    },
+  });
+
   return (
     <Formik
       initialValues={initialValues}
       validationSchema={validationSchema}
-      onSubmit={async (values, { setSubmitting }) => {
-        await onSubmit(values);
+      onSubmit={(values, { setSubmitting }) => {
+        createMutation.mutate(values);
         setSubmitting(false);
       }}
     >
@@ -88,7 +96,7 @@ export default function NoteForm({ onSubmit, onCancel }: NoteFormProps) {
             <button
               type="submit"
               className={css.submitButton}
-              disabled={isSubmitting}
+              disabled={isSubmitting || createMutation.isPending}
             >
               Create note
             </button>

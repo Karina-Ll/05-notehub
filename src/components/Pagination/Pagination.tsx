@@ -1,4 +1,13 @@
+import type { ComponentType } from "react";
+import ReactPaginateModule from "react-paginate";
+import type { ReactPaginateProps } from "react-paginate";
 import css from "./Pagination.module.css";
+
+type ModuleWithDefault<T> = { default: T };
+
+const ReactPaginate = (
+  ReactPaginateModule as unknown as ModuleWithDefault<ComponentType<ReactPaginateProps>>
+).default;
 
 interface PaginationProps {
   totalPages: number;
@@ -11,40 +20,29 @@ export default function Pagination({
   currentPage,
   onPageChange,
 }: PaginationProps) {
-  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+  const handlePageClick = ({ selected }: { selected: number }) => {
+    onPageChange(selected + 1);
+  };
 
   return (
-    <ul className={css.pagination}>
-      <li className={css.page}>
-        <button
-          className={css.pageLink}
-          onClick={() => onPageChange(currentPage - 1)}
-          disabled={currentPage === 1}
-        >
-          ←
-        </button>
-      </li>
-
-      {pages.map((page) => (
-        <li key={page} className={css.page}>
-          <button
-            className={`${css.pageLink} ${page === currentPage ? css.active : ""}`}
-            onClick={() => onPageChange(page)}
-          >
-            {page}
-          </button>
-        </li>
-      ))}
-
-      <li className={css.page}>
-        <button
-          className={css.pageLink}
-          onClick={() => onPageChange(currentPage + 1)}
-          disabled={currentPage === totalPages}
-        >
-          →
-        </button>
-      </li>
-    </ul>
+    <ReactPaginate
+      pageCount={totalPages}
+      forcePage={currentPage - 1}
+      onPageChange={handlePageClick}
+      previousLabel="←"
+      nextLabel="→"
+      breakLabel="..."
+      containerClassName={css.pagination}
+      pageClassName={css.page}
+      pageLinkClassName={css.pageLink}
+      previousClassName={css.page}
+      previousLinkClassName={css.pageLink}
+      nextClassName={css.page}
+      nextLinkClassName={css.pageLink}
+      breakClassName={css.page}
+      breakLinkClassName={css.pageLink}
+      activeClassName={css.active}
+      disabledClassName={css.disabled}
+    />
   );
 }
