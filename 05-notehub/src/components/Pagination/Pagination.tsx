@@ -1,4 +1,3 @@
-import ReactPaginate from "react-paginate";
 import css from "./Pagination.module.css";
 
 interface PaginationProps {
@@ -12,29 +11,40 @@ export default function Pagination({
   currentPage,
   onPageChange,
 }: PaginationProps) {
-  const handlePageClick = (selectedItem: { selected: number }) => {
-    onPageChange(selectedItem.selected + 1);
-  };
+  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
-    <ReactPaginate
-      pageCount={totalPages}
-      forcePage={currentPage - 1}
-      onPageChange={handlePageClick}
-      previousLabel="←"
-      nextLabel="→"
-      breakLabel="..."
-      containerClassName={css.pagination}
-      pageClassName={css.page}
-      pageLinkClassName={css.pageLink}
-      previousClassName={css.page}
-      previousLinkClassName={css.pageLink}
-      nextClassName={css.page}
-      nextLinkClassName={css.pageLink}
-      breakClassName={css.page}
-      breakLinkClassName={css.pageLink}
-      activeClassName={css.active}
-      disabledClassName={css.disabled}
-    />
+    <ul className={css.pagination}>
+      <li className={css.page}>
+        <button
+          className={css.pageLink}
+          onClick={() => onPageChange(currentPage - 1)}
+          disabled={currentPage === 1}
+        >
+          ←
+        </button>
+      </li>
+
+      {pages.map((page) => (
+        <li key={page} className={css.page}>
+          <button
+            className={`${css.pageLink} ${page === currentPage ? css.active : ""}`}
+            onClick={() => onPageChange(page)}
+          >
+            {page}
+          </button>
+        </li>
+      ))}
+
+      <li className={css.page}>
+        <button
+          className={css.pageLink}
+          onClick={() => onPageChange(currentPage + 1)}
+          disabled={currentPage === totalPages}
+        >
+          →
+        </button>
+      </li>
+    </ul>
   );
 }
